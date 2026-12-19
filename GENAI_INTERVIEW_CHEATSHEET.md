@@ -1,8 +1,8 @@
 # GenAI + Python Fresher Interview A-to-Z Cheat Sheet (2025/2026)
 
-> **Anti-Bhulna Formula:** Pehle sirf **🧠 Memory Hook** + **⚡ 3–4 Keywords** yaad karo. Pura paragraph ratna band karo! Interview se 15 min pehle sirf hooks padho.
+> **Anti-Bhulna Formula:** Pehle sirf **🧠 Memory Hook** + **⚡ 3–4 Keywords** yaad karo. Pura paragraph ratna band karo!
 
-**Total Questions:** 88 · **Jan Core:** 24 · **MUST Know:** 47
+**Total Questions:** 92 · **Jan Core:** 24 · **MUST Know:** 48
 
 ## HR & Gap (5)
 
@@ -140,7 +140,7 @@
 - **⚡ 3–4 Keywords:** `sliding window` · `rolling summary` · `long-term vector memory` · `summarize asynchronously with cheap model`
 - **🎤 Spoken Answer:** Common memory types are: 1) Short-term buffer (last N turns), 2) Summary memory (compressed older turns), and 3) Long-term semantic/vector memory (retrieve past facts by relevance). Summarizing on *every* turn *does* add extra cost/latency — fix it by summarizing only when token count crosses a threshold, running it in the background with a cheap model (like Flash), and updating a rolling summary instead of re-reading full history.
 
-## RAG (Must Know) (16)
+## RAG (Must Know) (18)
 
 ### [JAN CORE] Explain a complete end-to-end RAG pipeline (and where it usually breaks).
 - **🧠 Memory Hook:** Open-Book Exam! Pehle book me page dhoondo (Retrieve), phir padh ke likho (Generate).
@@ -221,6 +221,16 @@
 - **🧠 Memory Hook:** Normal RAG = 1 baar search karo aur bol do. Agentic RAG = khud decide kare "search karna hai?", query sudhare, aur result weak ho to retry kare!
 - **⚡ 3–4 Keywords:** `decides whether to retrieve` · `rewrites query` · `retries if context is weak`
 - **🎤 Spoken Answer:** Standard RAG always runs one fixed vector search per question. In **Agentic RAG**, the LLM acts as a smart router: it decides *whether* retrieval is even needed, rewrites or splits complex queries, picks the right index/tool, checks if retrieved chunks actually answer the question, and retries if context is weak.
+
+### [MUST] EY Interview: RAG retrieved the RIGHT docs, yet it STILL hallucinated — what do you check first?
+- **🧠 Memory Hook:** Sahi docs mile phir bhi jhooth bola? Check: Temp=0 hai? Strict "ONLY context" rule hai? Ya Lost-in-the-middle/conflicting chunks?
+- **⚡ 3–4 Keywords:** `check prompt strictness` · `temperature = 0` · `conflicting/truncated chunks` · `lost in the middle`
+- **🎤 Spoken Answer:** If retrieval succeeded but generation still hallucinated, check the generation layer: 1) Is the system prompt strict ("Answer ONLY from context, say I don't know if missing")? 2) Is `temperature` low (`0–0.2`)? 3) Were the right chunks truncated or buried in the middle of too many noisy chunks? 4) Do two retrieved docs contradict each other?
+
+### [HOT] How do you handle document updates & conflicting versions in RAG?
+- **🧠 Memory Hook:** Purana PDF delete + naya re-index (hash check se sirf changed files!), aur metadata me `effective_date` / `version` rakho!
+- **⚡ 3–4 Keywords:** `content hash incremental sync` · `delete stale vectors` · `metadata version / effective_date`
+- **🎤 Spoken Answer:** Track a file hash and document ID for every source. When a policy/PDF updates, delete its old chunks by `doc_id` and re-index only the changed file. For conflicting versions, store `version` and `effective_date` in metadata so retrieval filters for `is_latest=true` or tells the LLM to prefer the newest date.
 
 ## Agents & MCP (10)
 
@@ -549,7 +559,7 @@ def stream_words(text):
         yield w
 ```
 
-## Python & APIs (5)
+## Python & APIs (7)
 
 ### [MUST] Which Python & REST API basics are commonly tested in GenAI fresher interviews?
 - **🧠 Memory Hook:** DSA kam, practical glue code zyada: JSON + try/except + async + .env!
@@ -591,4 +601,14 @@ WITH ranked AS (
 DELETE FROM users
 WHERE id IN (SELECT id FROM ranked WHERE rn > 1);
 ```
+
+### [HOT] How do you secure FastAPI endpoints in a GenAI app?
+- **🧠 Memory Hook:** 5 locks: Auth (JWT/API key) · Pydantic validation · Rate limit · CORS · Env secrets!
+- **⚡ 3–4 Keywords:** `API key / JWT auth` · `Pydantic input limits` · `rate limiting (429)` · `CORS & HTTPS`
+- **🎤 Spoken Answer:** Protect FastAPI endpoints by: 1) Adding API Key or JWT authentication dependencies. 2) Validating & bounding inputs with Pydantic (`max_length` stops giant token abuse). 3) Adding rate limiting to prevent bill spikes. 4) Restricting CORS origins. 5) Storing keys in `.env` and returning clean errors without stack traces.
+
+### [BONUS] KPMG Data Eng: What is a Slowly Changing Dimension (SCD) Type 1 vs Type 2?
+- **🧠 Memory Hook:** Type 1 = purana mita ke overwrite (history gayi). Type 2 = naya row add karo with `start_date`, `end_date`, `is_current` (history safe)!
+- **⚡ 3–4 Keywords:** `SCD Type 1 = overwrite` · `SCD Type 2 = preserve history` · `start_date / end_date / is_current`
+- **🎤 Spoken Answer:** SCD tracks how dimension data (like a customer’s city) changes over time in a data warehouse. **Type 1** overwrites the old value (simple, no history). **Type 2** keeps full history by marking the old row `is_current=false` with an `end_date` and inserting a new active row.
 
