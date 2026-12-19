@@ -1,0 +1,14 @@
+{
+  "name": "genai-job-copilot",
+  "version": "1.0.0",
+  "description": "Smart GenAI Fresher Job Hunter, ATS Resume Tailorer, Apply Copilot & 30-Day Interview Sprint Tracker",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
+

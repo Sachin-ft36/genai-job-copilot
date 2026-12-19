@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GenAI Job Copilot — Fresher Job Hunter &amp; ATS Resume Builder</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <div class="brand">
+          <div class="brand-mark">G</div>
+          <div>
+            <div class="brand-name">GenAI Copilot</div>
+            <div class="brand-sub">30-Day Fresher Sprint</div>
+          </div>
+        </div>
+
+        <nav class="nav" id="nav">
+          <button class="nav-item active" data-tab="jobs">
+            <span class="nav-icon">⌕</span>
+            <span>Job Hunter</span>
+            <span class="nav-badge" id="nav-jobs-count">—</span>
+          </button>
+          <button class="nav-item" data-tab="feeds">
+            <span class="nav-icon">⇄</span>
+            <span>Live Feeds</span>
+          </button>
+          <button class="nav-item" data-tab="resume">
+            <span class="nav-icon">▤</span>
+            <span>Resume Builder</span>
+          </button>
+          <button class="nav-item" data-tab="copilot">
+            <span class="nav-icon">✦</span>
+            <span>Apply Copilot</span>
+          </button>
+          <button class="nav-item" data-tab="tracker">
+            <span class="nav-icon">◫</span>
+            <span>Tracker</span>
+            <span class="nav-badge" id="nav-apps-count">0</span>
+          </button>
+          <button class="nav-item" data-tab="sprint">
+            <span class="nav-icon">◎</span>
+            <span>30-Day Sprint</span>
+            <span class="nav-badge" id="nav-sprint-pct">0%</span>
+          </button>
+          <button class="nav-item" data-tab="interview">
+            <span class="nav-icon">⚡</span>
+            <span>Interview Brain</span>
+            <span class="nav-badge" id="nav-qa-locked">0/86</span>
+          </button>
+          <button class="nav-item" data-tab="pylab">
+            <span class="nav-icon">&lt;/&gt;</span>
+            <span>Python Lab</span>
+            <span class="nav-badge" id="nav-py-solved">0/13</span>
+          </button>
+          <button class="nav-item" data-tab="resources">
+            <span class="nav-icon">◧</span>
+            <span>Resources</span>
+            <span class="nav-badge" id="nav-res-done">0</span>
+          </button>
+          <button class="nav-item" data-tab="profile">
+            <span class="nav-icon">⚙</span>
+            <span>Profile &amp; AI Key</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="engine-pill" id="engine-status">
+            <span class="dot"></span>
+            <span id="engine-status-text">Local ATS Engine</span>
+          </div>
+          <p class="sidebar-note">
+            Target: GenAI Intern / Fresher<br />
+            <strong id="jan-countdown" style="color:#6ee7b7">Jan Sprint Active</strong>
+          </p>
+        </div>
+      </aside>
+
+      <!-- Main content -->
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <h1 id="page-title">Job Hunter</h1>
+            <p class="subtitle" id="page-subtitle">
+              Discover GenAI fresher &amp; remote roles scored against your real skills
+            </p>
+          </div>
+          <div class="topbar-actions">
+            <button class="btn btn-secondary" id="quick-add-job-btn">+ Add Job URL</button>
+            <button class="btn btn-primary" id="topbar-tailor-btn">Tailor Resume</button>
+          </div>
+        </header>
+
+        <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+        <!-- TAB: JOB HUNTER -->
+        <section class="tab-panel active" id="tab-jobs">
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-label">Target Timeline</div>
+              <div class="stat-value">30 Days</div>
+              <div class="stat-meta">Dec 19 → Jan 18 Sprint</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Matched Jobs</div>
+              <div class="stat-value" id="stat-jobs-count">—</div>
+              <div class="stat-meta" id="stat-jobs-sources">Loading feeds…</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Tracked Applications</div>
+              <div class="stat-value" id="stat-apps-count">0</div>
+              <div class="stat-meta" id="stat-apps-applied">0 applied so far</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Sprint Progress</div>
+              <div class="stat-value" id="stat-sprint-pct">0%</div>
+              <div class="stat-meta" id="stat-sprint-count">0 / 12 tasks done</div>
+            </div>
+          </div>
+
+          <div class="search-bar card">
+            <input
+              type="text"
+              id="job-search-input"
+              class="input"
+              placeholder="Search skills or role (e.g. generative ai, rag, python, intern, prompt, n8n)"
+              value="generative ai"
+            />
+            <select id="job-mode-select" class="select">
+              <option value="all">All Matches</option>
+              <option value="fresher">Fresher / Intern Only</option>
+              <option value="remote">Remote / WFH Only</option>
+            </select>
+            <button class="btn btn-primary" id="job-search-btn">Search Jobs</button>
+          </div>
+
+          <div class="split-jobs">
+            <div class="jobs-column">
+              <div class="section-head">
+                <h2>Ranked Opportunities</h2>
+                <span class="muted" id="jobs-result-meta">—</span>
+              </div>
+              <div id="jobs-list" class="jobs-list">
+                <div class="empty-card">Loading GenAI job feeds…</div>
+              </div>
+            </div>
+
+            <aside class="boards-column">
+              <div class="card sticky-panel">
+                <div class="section-head">
+                  <h2>India &amp; Startup Boards</h2>
+                  <span class="badge badge-emerald">Direct Links</span>
+                </div>
+                <p class="muted small">
+                  Open these pre-filtered GenAI fresher searches, copy any JD, and paste it into
+                  <strong>Resume Builder</strong> for instant tailoring.
+                </p>
+                <div id="boards-list" class="boards-list"></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- TAB: LIVE FEEDS HUB -->
+        <section class="tab-panel" id="tab-feeds">
+          <div class="card sprint-hero">
+            <div>
+              <h2>Connect Real Legal Job Feeds</h2>
+              <p class="muted">
+                LinkedIn/Naukri/Internshala don’t offer free scraping APIs — use these
+                <strong>100% legal, zero-ban</strong> connectors to stream live jobs into Job Hunter.
+              </p>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="sync-feeds-now-btn">⟳ Sync All Feeds Now</button>
+              <button type="button" class="btn btn-secondary" id="save-sources-btn">Save Feed Settings</button>
+            </div>
+          </div>
+
+          <div class="profile-grid">
+            <div class="card">
+              <div class="section-head">
+                <h2>1. Free Public Job APIs (No Key)</h2>
+                <span class="muted small" id="feeds-last-sync">Not synced yet</span>
+              </div>
+              <div class="feed-toggles">
+                <label class="feed-toggle"><input type="checkbox" id="src-remotive" checked /> <span><strong>Remotive API</strong> — Remote AI &amp; software jobs</span></label>
+                <label class="feed-toggle"><input type="checkbox" id="src-arbeitnow" checked /> <span><strong>Arbeitnow API</strong> — Tech/AI remote &amp; Europe/global</span></label>
+                <label class="feed-toggle"><input type="checkbox" id="src-jobicy" checked /> <span><strong>Jobicy API</strong> — Remote Python &amp; AI roles</span></label>
+                <label class="feed-toggle"><input type="checkbox" id="src-himalayas" checked /> <span><strong>Himalayas API</strong> — Remote startups &amp; AI</span></label>
+              </div>
+              <label class="field mt-md">
+                <span>Auto-Refresh Interval (while browser tab is open)</span>
+                <select id="src-autorefresh" class="select">
+                  <option value="0">Manual only</option>
+                  <option value="5">Every 5 minutes</option>
+                  <option value="15">Every 15 minutes</option>
+                  <option value="30">Every 30 minutes</option>
+                </select>
+              </label>
+              <div id="feed-status-list" class="feed-status-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="section-head">
+                <h2>2. LinkedIn / Naukri / Indeed Bridge</h2>
+                <span class="badge" id="jsearch-key-badge">Optional</span>
+              </div>
+              <label class="feed-toggle mb-sm">
+                <input type="checkbox" id="src-jsearch" />
+                <span><strong>JSearch (RapidAPI)</strong> — Google-for-Jobs (indexes LinkedIn, Naukri, Indeed)</span>
+              </label>
+              <div class="form-row-2">
+                <label class="field">
+                  <span>RapidAPI Key (free tier ~200 req/mo)</span>
+                  <input id="src-rapidapi-key" type="password" class="input" placeholder="Paste RapidAPI key…" />
+                </label>
+                <label class="field">
+                  <span>Search Query</span>
+                  <input id="src-jsearch-query" class="input" placeholder="generative ai intern India" />
+                </label>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="clear-rapidapi-btn">Clear RapidAPI Key</button>
+
+              <hr class="divider" />
+              <div class="section-head">
+                <h3>3. Gmail Alert Webhook (Zero-Ban Trick!)</h3>
+                <span class="badge badge-emerald" id="webhook-count-badge">0 received</span>
+              </div>
+              <p class="muted small">
+                Turn ON Job Alerts on <strong>LinkedIn, Naukri, Internshala, Wellfound</strong> → forward those
+                Gmail alerts via free <strong>n8n / Make / Google Apps Script</strong> to this endpoint:
+              </p>
+              <div class="form-row-2">
+                <label class="field">
+                  <span>Webhook Endpoint (Local)</span>
+                  <input class="input mono-sm" id="webhook-url-display" readonly value="http://localhost:3000/api/ingest/webhook" />
+                </label>
+                <label class="field">
+                  <span>Optional Secret Token (x-webhook-token)</span>
+                  <input id="src-webhook-token" type="password" class="input" placeholder="Optional secret…" />
+                </label>
+              </div>
+              <textarea id="webhook-curl-sample" class="textarea mono-sm" rows="4" readonly></textarea>
+              <div class="btn-row mt-md">
+                <button type="button" class="btn btn-secondary btn-sm copy-btn" data-copy-target="webhook-curl-sample">Copy curl Test</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="section-head">
+                <h2>4. Direct Company Boards (Greenhouse / Lever)</h2>
+                <button type="button" class="btn btn-secondary btn-sm" id="add-ats-board-btn">+ Add Company</button>
+              </div>
+              <p class="muted small">
+                Direct official JSON boards — no API key! Just enable or add any startup’s Greenhouse/Lever board slug.
+              </p>
+              <div id="ats-boards-editor" class="projects-editor"></div>
+            </div>
+
+            <div class="card">
+              <div class="section-head">
+                <h2>5. Custom RSS / Google Alerts Feeds</h2>
+                <button type="button" class="btn btn-secondary btn-sm" id="add-rss-feed-btn">+ Add RSS</button>
+              </div>
+              <p class="muted small">
+                Create a free <strong>Google Alert</strong> (deliver as RSS) for
+                <code>"hiring" "generative ai" "intern" India</code> and paste the RSS URL below!
+              </p>
+              <div id="rss-feeds-editor" class="projects-editor"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: RESUME BUILDER -->
+        <section class="tab-panel" id="tab-resume">
+          <div class="builder-grid">
+            <div class="card jd-panel">
+              <div class="section-head">
+                <h2>Target Job Description</h2>
+                <span class="badge" id="resume-engine-badge">Local ATS</span>
+              </div>
+              <div class="form-row-2">
+                <label class="field">
+                  <span>Job Title</span>
+                  <input id="active-job-title" class="input" placeholder="e.g. Generative AI Intern" />
+                </label>
+                <label class="field">
+                  <span>Company</span>
+                  <input id="active-job-company" class="input" placeholder="e.g. Acme AI Labs" />
+                </label>
+              </div>
+              <label class="field">
+                <span>Paste Job Description (JD)</span>
+                <textarea
+                  id="active-jd-text"
+                  class="textarea"
+                  rows="8"
+                  placeholder="Paste any LinkedIn / Internshala / Wellfound job description here…"
+                ></textarea>
+              </label>
+
+              <div class="btn-row">
+                <button class="btn btn-primary" id="tailor-resume-btn">Analyze &amp; Tailor Resume</button>
+                <button class="btn btn-secondary" id="print-resume-btn">Export ATS PDF</button>
+              </div>
+
+              <div id="ats-feedback" class="ats-feedback hidden"></div>
+            </div>
+
+            <div class="resume-preview-wrap">
+              <div class="preview-toolbar">
+                <span class="muted small">ATS-Safe 1-Page Sheet · Projects Above Education</span>
+                <button class="btn btn-secondary btn-sm" id="print-resume-btn-2">Print / Save PDF</button>
+              </div>
+              <article class="resume-sheet" id="resume-sheet"></article>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: APPLY COPILOT -->
+        <section class="tab-panel" id="tab-copilot">
+          <div class="card copilot-header-card">
+            <div class="copilot-target">
+              <div>
+                <div class="stat-label">Active Target Role</div>
+                <div class="copilot-role-title" id="copilot-role-display">
+                  Generative AI Intern / Fresher
+                </div>
+                <div class="muted small" id="copilot-hint">
+                  Uses the job selected in Job Hunter or Resume Builder.
+                </div>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary" id="generate-outreach-btn">Generate Outreach Pack</button>
+                <button class="btn btn-secondary" id="save-from-copilot-btn">Save to Tracker</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="outreach-grid">
+            <div class="card">
+              <div class="section-head">
+                <h3>Founder Cold DM (LinkedIn / X)</h3>
+                <button class="btn btn-secondary btn-sm copy-btn" data-copy-target="outreach-dm">Copy</button>
+              </div>
+              <p class="muted small">Under 320 chars — send directly to founders hiring on feed.</p>
+              <textarea id="outreach-dm" class="textarea mono-sm" rows="5" readonly placeholder="Click 'Generate Outreach Pack'…"></textarea>
+            </div>
+
+            <div class="card">
+              <div class="section-head">
+                <h3>2-Year Gap + Distance Degree Answer</h3>
+                <button class="btn btn-secondary btn-sm copy-btn" data-copy-target="outreach-gap">Copy</button>
+              </div>
+              <p class="muted small">Memorize this 20-second confident answer for HR &amp; founder calls.</p>
+              <textarea id="outreach-gap" class="textarea" rows="5" readonly placeholder="Click 'Generate Outreach Pack'…"></textarea>
+            </div>
+
+            <div class="card">
+              <div class="section-head">
+                <h3>Cold Email (Subject + Body)</h3>
+                <button class="btn btn-secondary btn-sm copy-btn" data-copy-target="outreach-email">Copy</button>
+              </div>
+              <input id="outreach-email-subject" class="input mb-sm" readonly placeholder="Email subject line" />
+              <textarea id="outreach-email" class="textarea mono-sm" rows="9" readonly placeholder="Click 'Generate Outreach Pack'…"></textarea>
+            </div>
+
+            <div class="card">
+              <div class="section-head">
+                <h3>Tailored Cover Letter</h3>
+                <button class="btn btn-secondary btn-sm copy-btn" data-copy-target="outreach-cover">Copy</button>
+              </div>
+              <textarea id="outreach-cover" class="textarea" rows="11" readonly placeholder="Click 'Generate Outreach Pack'…"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: TRACKER -->
+        <section class="tab-panel" id="tab-tracker">
+          <div class="card">
+            <div class="section-head">
+              <h2>Application Pipeline</h2>
+              <button class="btn btn-primary btn-sm" id="tracker-add-btn">+ Track New Job</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Role &amp; Company</th>
+                    <th>Match</th>
+                    <th>Salary</th>
+                    <th>Status</th>
+                    <th>Follow-Up</th>
+                    <th>Notes</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tracker-tbody">
+                  <tr><td colspan="7" class="empty-cell">No tracked applications yet. Add one from Job Hunter!</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: 30-DAY SPRINT -->
+        <section class="tab-panel" id="tab-sprint">
+          <div class="card readiness-banner mb-sm" id="readiness-banner">
+            <div class="readiness-top">
+              <div>
+                <div class="stat-label">Overall January Interview Readiness</div>
+                <div class="readiness-score-line">
+                  <span class="readiness-pct" id="readiness-total-pct">0%</span>
+                  <span class="badge" id="readiness-verdict">Starting Sprint</span>
+                </div>
+                <div class="muted small">Target: Hit <strong>80%+</strong> before January interviews — zero guesswork!</div>
+              </div>
+              <div class="readiness-pillars">
+                <div class="pillar-chip">
+                  <span>⚡ MUST Q&amp;As (40%)</span>
+                  <strong id="pillar-qa">0 / 47</strong>
+                </div>
+                <div class="pillar-chip">
+                  <span>&lt;/&gt; Python Lab (25%)</span>
+                  <strong id="pillar-py">0 / 13</strong>
+                </div>
+                <div class="pillar-chip">
+                  <span>🔥 Fast-Track Links (15%)</span>
+                  <strong id="pillar-res">0 / 35</strong>
+                </div>
+                <div class="pillar-chip">
+                  <span>◎ Sprint + GitHub (20%)</span>
+                  <strong id="pillar-sprint">0 / 21</strong>
+                </div>
+              </div>
+            </div>
+            <div class="progress-bar" style="margin-top:10px;height:10px">
+              <div class="progress-fill" id="readiness-total-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="card sprint-hero">
+            <div>
+              <h2>Dec 19 → Jan 18 · GenAI Fresher Execution Sprint</h2>
+              <p class="muted">
+                Don't waste 30 days memorizing theory. Ship 2–3 working LLM projects, deploy them,
+                record 60-sec demos, and DM founders every single day.
+              </p>
+            </div>
+            <div class="progress-box">
+              <div class="progress-num" id="sprint-progress-num">0%</div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="sprint-progress-fill" style="width: 0%"></div>
+              </div>
+              <div class="muted small" id="sprint-progress-label">0 of 12 completed</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <h2>Daily Checklist</h2>
+              <span class="badge badge-emerald">Auto-saved</span>
+            </div>
+            <div id="roadmap-list" class="roadmap-list"></div>
+          </div>
+        </section>
+
+        <!-- TAB: INTERVIEW BRAIN -->
+        <section class="tab-panel" id="tab-interview">
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-label">Locked In ✅</div>
+              <div class="stat-value" id="qa-stat-locked" style="color: var(--accent)">0</div>
+              <div class="stat-meta">Won't forget under pressure</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Shaky 🤔</div>
+              <div class="stat-value" id="qa-stat-shaky" style="color: var(--amber)">0</div>
+              <div class="stat-meta">Revise once more today</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Forgot 😵</div>
+              <div class="stat-value" id="qa-stat-forgot" style="color: var(--danger)">0</div>
+              <div class="stat-meta">Shown first in Drill Mode</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Question Bank</div>
+              <div class="stat-value" id="qa-stat-total">86</div>
+              <div class="stat-meta">Latest 2025/2026 A-to-Z</div>
+            </div>
+          </div>
+
+          <div class="card interview-toolbar">
+            <div class="mode-switch">
+              <button type="button" class="btn btn-primary btn-sm" id="qa-mode-drill-btn">🎯 Active Recall Drill</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="qa-mode-sheet-btn">▤ Cheat-Sheet View</button>
+            </div>
+            <div class="qa-filters">
+              <input type="text" id="qa-search-input" class="input" placeholder="Search RAG, MCP, gap, LangGraph, JSON…" />
+              <select id="qa-category-select" class="select">
+                <option value="ALL">All Categories</option>
+              </select>
+              <select id="qa-priority-select" class="select">
+                <option value="ALL">All Priority</option>
+                <option value="MUST">MUST Know Only</option>
+                <option value="HOT">HOT (2025/26)</option>
+                <option value="REVISE">Need Revision (Forgot/Shaky)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Active Recall Drill Mode -->
+          <div id="qa-drill-view" class="card drill-card">
+            <div class="drill-top">
+              <div class="drill-badges">
+                <span class="badge" id="drill-cat-badge">—</span>
+                <span class="badge" id="drill-prio-badge">—</span>
+                <span class="badge" id="drill-status-badge">New</span>
+              </div>
+              <div class="drill-timer-wrap">
+                <span class="muted small" id="drill-counter">Card 1 / 36</span>
+                <button type="button" class="btn btn-secondary btn-sm" id="drill-timer-btn">⏱ 20s Speak Timer</button>
+              </div>
+            </div>
+
+            <h2 class="drill-question" id="drill-question">Loading interview questions…</h2>
+
+            <div class="drill-hint-box hidden" id="drill-hint-box">
+              <div class="hook-label">🧠 Memory Hook (Yaad rakhne ki trick)</div>
+              <div id="drill-hook" class="hook-text"></div>
+              <div class="chip-row" id="drill-keywords" style="margin-top:8px;margin-bottom:0"></div>
+            </div>
+
+            <div class="drill-answer-box hidden" id="drill-answer-box">
+              <div class="hook-label">🎤 Spoken Interview Answer (20–30 sec)</div>
+              <p id="drill-answer" class="drill-answer-text"></p>
+              <pre id="drill-code" class="code-block hidden"></pre>
+            </div>
+
+            <div class="drill-reveal-row">
+              <button type="button" class="btn btn-secondary" id="drill-hint-btn">Show Memory Hook</button>
+              <button type="button" class="btn btn-primary" id="drill-reveal-btn">Reveal Full Answer</button>
+              <button type="button" class="btn btn-secondary" id="drill-skip-btn">Next Card →</button>
+            </div>
+
+            <div class="drill-rate-row">
+              <span class="muted small">How did you do? (bol kar test kiya?):</span>
+              <button type="button" class="btn btn-danger btn-sm" data-drill-rate="forgot">😵 Forgot (Repeat Soon)</button>
+              <button type="button" class="btn btn-amber btn-sm" data-drill-rate="shaky">🤔 Shaky</button>
+              <button type="button" class="btn btn-emerald btn-sm" data-drill-rate="locked">✅ Locked In</button>
+            </div>
+          </div>
+
+          <!-- Cheat-Sheet View -->
+          <div id="qa-sheet-view" class="hidden">
+            <div class="card">
+              <div class="section-head">
+                <h2>A-to-Z Cheat Sheet (Hook + 3 Keywords + Spoken Answer)</h2>
+                <span class="muted small" id="qa-sheet-count">36 questions</span>
+              </div>
+              <div id="qa-list" class="qa-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: PYTHON LIVE CODING LAB -->
+        <section class="tab-panel" id="tab-pylab">
+          <div class="card sprint-hero">
+            <div>
+              <h2>Python Live-Coding Lab (13 Must-Know GenAI Snippets)</h2>
+              <p class="muted">
+                No hard LeetCode! GenAI fresher interviews ask these exact 5-minute practical tasks.
+                Try writing each on paper/editor first, then reveal the solution and tick <strong>Solved</strong>.
+              </p>
+            </div>
+            <div class="progress-box">
+              <div class="progress-num" id="pylab-progress-num">0 / 13</div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="pylab-progress-fill" style="width: 0%"></div>
+              </div>
+              <div class="muted small">Complete all 13 before January interview</div>
+            </div>
+          </div>
+          <div id="pylab-list" class="pylab-list"></div>
+        </section>
+
+        <!-- TAB: CURATED RESOURCES (FROM USER'S PDF) -->
+        <section class="tab-panel" id="tab-resources">
+          <div class="card sprint-hero">
+            <div>
+              <h2>Jan Fast-Track Resources (From Your Roadmap PDF)</h2>
+              <p class="muted">
+                Don’t drown in a 6-month roadmap! Default filter shows ONLY the highest-ROI free videos,
+                docs &amp; tools needed to clear your <strong>January GenAI fresher interview</strong>.
+              </p>
+            </div>
+            <div class="progress-box">
+              <div class="progress-num" id="res-progress-num">0%</div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="res-progress-fill" style="width: 0%"></div>
+              </div>
+              <div class="muted small" id="res-progress-label">0 Fast-Track items done</div>
+            </div>
+          </div>
+
+          <div class="card interview-toolbar">
+            <div class="mode-switch">
+              <button type="button" class="btn btn-primary btn-sm" id="res-filter-fast">🔥 Jan Fast-Track</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="res-filter-hindi">🇮🇳 Hindi Picks</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="res-filter-all">All Resources</button>
+            </div>
+            <div class="qa-filters" style="grid-template-columns: minmax(180px,1fr) 170px;">
+              <input id="res-search-input" class="input" placeholder="Search Python, RAG, MCP, FastAPI…" />
+              <select id="res-month-select" class="select">
+                <option value="ALL">All Months</option>
+                <option value="1">Month 1 · Python &amp; Git</option>
+                <option value="2">Month 2 · Embeddings</option>
+                <option value="3">Month 3 · Transformers</option>
+                <option value="4">Month 4 · GenAI &amp; APIs</option>
+                <option value="5">Month 5 · RAG &amp; Agents</option>
+                <option value="6">Month 6 · MCP &amp; Deploy</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="split-jobs">
+            <div class="jobs-column">
+              <div id="resources-list" class="jobs-list"></div>
+            </div>
+            <aside class="boards-column">
+              <div class="card sticky-panel">
+                <div class="section-head">
+                  <h2>GitHub Portfolio Checklist</h2>
+                  <span class="badge badge-emerald" id="gh-check-count">0/9</span>
+                </div>
+                <p class="muted small">Straight from your roadmap tracker — finish these before applying.</p>
+                <div id="gh-checklist" class="boards-list"></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- TAB: PROFILE & AI KEY -->
+        <section class="tab-panel" id="tab-profile">
+          <form id="profile-form" class="profile-grid">
+            <div class="card">
+              <div class="section-head">
+                <h2>Identity &amp; Links</h2>
+                <button type="submit" class="btn btn-primary btn-sm">Save Profile</button>
+              </div>
+              <div class="form-row-2">
+                <label class="field"><span>Full Name</span><input name="fullName" class="input" required /></label>
+                <label class="field"><span>Email</span><input name="email" class="input" type="email" /></label>
+                <label class="field"><span>Phone</span><input name="phone" class="input" /></label>
+                <label class="field"><span>Location</span><input name="location" class="input" /></label>
+                <label class="field"><span>GitHub URL</span><input name="github" class="input" /></label>
+                <label class="field"><span>LinkedIn URL</span><input name="linkedin" class="input" /></label>
+                <label class="field"><span>Portfolio / Demo URL</span><input name="portfolio" class="input" /></label>
+                <label class="field"><span>Target Salary</span><input name="targetSalary" class="input" /></label>
+              </div>
+              <label class="field">
+                <span>Resume Headline</span>
+                <input name="headline" class="input" />
+              </label>
+              <label class="field">
+                <span>Summary</span>
+                <textarea name="summary" class="textarea" rows="3"></textarea>
+              </label>
+            </div>
+
+            <div class="card">
+              <div class="section-head">
+                <h2>Education &amp; Gap Framing</h2>
+              </div>
+              <div class="form-row-2">
+                <label class="field"><span>Degree</span><input name="degree" class="input" /></label>
+                <label class="field"><span>University / College</span><input name="college" class="input" /></label>
+                <label class="field"><span>Graduation Year</span><input name="graduationYear" class="input" /></label>
+                <label class="field"><span>Gap Years</span><input name="gapYears" class="input" /></label>
+              </div>
+              <div class="form-row-2">
+                <label class="field">
+                  <span>Primary Gap Reason</span>
+                  <select name="gapReason" class="select">
+                    <option value="upskilling">Personal responsibility + GenAI upskilling</option>
+                    <option value="family">Family responsibility</option>
+                    <option value="exam">Competitive exam prep + pivot to AI</option>
+                    <option value="health">Health recovery (now fully available)</option>
+                    <option value="other">Custom note below</option>
+                  </select>
+                </label>
+                <label class="field checkbox-field">
+                  <input type="checkbox" name="isDistanceEd" id="profile-distance-ed" />
+                  <span>Distance Education Degree</span>
+                </label>
+              </div>
+              <label class="field">
+                <span>Custom Gap Note (optional)</span>
+                <textarea name="gapCustomNote" class="textarea" rows="2"></textarea>
+              </label>
+
+              <hr class="divider" />
+              <div class="section-head">
+                <h3>Optional Gemini API Upgrade</h3>
+                <span class="badge" id="gemini-key-badge">Not configured</span>
+              </div>
+              <p class="muted small">
+                App works 100% offline with the local ATS engine. Add a free Google AI Studio Gemini API key
+                to enable live LLM tailoring &amp; structured JSON generation (also great for your interview demo!).
+              </p>
+              <div class="form-row-2">
+                <label class="field">
+                  <span>Gemini API Key</span>
+                  <input name="geminiApiKey" id="gemini-key-input" type="password" class="input" placeholder="AQ.Ab... or AIza... (stored locally / env)" />
+                </label>
+                <label class="field">
+                  <span>Model</span>
+                  <select name="geminiModel" class="select">
+                    <option value="gemini-2.5-flash">gemini-2.5-flash (recommended)</option>
+                    <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+                    <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+                  </select>
+                </label>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="clear-gemini-key-btn">Clear Saved Key</button>
+            </div>
+
+            <div class="card span-2">
+              <div class="section-head">
+                <h2>Skills (comma separated)</h2>
+              </div>
+              <textarea name="skills" class="textarea" rows="2" placeholder="Python, LLM APIs, RAG, FastAPI..."></textarea>
+
+              <div class="section-head mt-md">
+                <h2>GenAI Projects (Shown FIRST on Resume!)</h2>
+                <button type="button" class="btn btn-secondary btn-sm" id="add-project-btn">+ Add Project</button>
+              </div>
+              <div id="projects-editor" class="projects-editor"></div>
+
+              <div class="section-head mt-md">
+                <h2>Certifications (one per line)</h2>
+              </div>
+              <textarea name="certifications" class="textarea" rows="3"></textarea>
+
+              <div class="btn-row mt-md">
+                <button type="submit" class="btn btn-primary">Save Complete Profile</button>
+              </div>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <!-- Modal for Adding/Editing Tracked Application -->
+    <div id="app-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="section-head">
+          <h2>Add Job to Tracker</h2>
+          <button class="btn-icon" id="close-modal-btn" aria-label="Close">✕</button>
+        </div>
+        <form id="modal-app-form">
+          <div class="form-row-2">
+            <label class="field"><span>Role Title *</span><input name="title" class="input" required /></label>
+            <label class="field"><span>Company *</span><input name="company" class="input" required /></label>
+          </div>
+          <div class="form-row-2">
+            <label class="field"><span>Job URL</span><input name="url" class="input" placeholder="https://..." /></label>
+            <label class="field"><span>Salary / Stipend</span><input name="salary" class="input" placeholder="₹12,000 / mo" /></label>
+          </div>
+          <div class="form-row-2">
+            <label class="field">
+              <span>Status</span>
+              <select name="status" class="select">
+                <option>Saved</option>
+                <option>Tailored</option>
+                <option>Applied</option>
+                <option>Follow-Up</option>
+                <option>Interview</option>
+                <option>Offer</option>
+                <option>Rejected</option>
+              </select>
+            </label>
+            <label class="field"><span>Follow-Up Date</span><input name="followUpDate" type="date" class="input" /></label>
+          </div>
+          <label class="field"><span>Notes</span><textarea name="notes" class="textarea" rows="2" placeholder="DM sent to founder, asked for Loom demo…"></textarea></label>
+          <label class="field"><span>Job Description (optional)</span><textarea name="jdText" class="textarea" rows="3"></textarea></label>
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary">Save Application</button>
+            <button type="button" class="btn btn-secondary" id="cancel-modal-btn">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
+

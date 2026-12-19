@@ -1,0 +1,10 @@
+data/profile.json
+data/applications.json
+data/progress.json
+data/sources.json
+data/live-feed.json
+*.pdf
+.env
+.DS_Store
+node_modules/
+
