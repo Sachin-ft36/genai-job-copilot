@@ -13,11 +13,12 @@ const state = {
   drillTimerId: null,
   pythonLab: [],
   solvedPythonIds: [],
+  pyFilterMode: 'top5',
   resources: [],
   githubChecklist: [],
   doneResourceIds: [],
   doneGithubIds: [],
-  resFilterMode: 'fast',
+  resFilterMode: 'top10',
   sources: null,
   sourceStatus: [],
   autoRefreshTimerId: null,
@@ -603,6 +604,7 @@ function getFilteredQA({ forDrill = false } = {}) {
   const filtered = state.qaItems.filter((item) => {
     if (cat !== 'ALL' && item.category !== cat) return false;
     const st = state.qaStatus[item.id] || '';
+    if (prio === 'TOP20' && !item.top20) return false;
     if (prio === 'MUST' && item.priority !== 'MUST') return false;
     if (prio === 'HOT' && item.priority !== 'HOT') return false;
     if (prio === 'REVISE' && st !== 'forgot' && st !== 'shaky') return false;
@@ -803,21 +805,34 @@ async function loadPythonLab() {
 }
 
 function renderPythonLab() {
+  const top5Items = state.pythonLab.filter((x) => x.top5);
+  const top5Solved = top5Items.filter((x) => state.solvedPythonIds.includes(x.id)).length;
   const total = state.pythonLab.length || 1;
   const solved = state.solvedPythonIds.length;
-  const pct = Math.round((solved / total) * 100);
+  const pct = state.pyFilterMode === 'top5'
+    ? Math.round((top5Solved / (top5Items.length || 1)) * 100)
+    : Math.round((solved / total) * 100);
+
   $('#nav-py-solved').textContent = `${solved}/${state.pythonLab.length}`;
-  $('#pylab-progress-num').textContent = `${solved} / ${state.pythonLab.length}`;
+  $('#pylab-progress-num').textContent = state.pyFilterMode === 'top5'
+    ? `${top5Solved} / ${top5Items.length} Core`
+    : `${solved} / ${state.pythonLab.length}`;
   $('#pylab-progress-fill').style.width = `${pct}%`;
   updateReadinessMeter();
 
-  $('#pylab-list').innerHTML = state.pythonLab.map((item, idx) => {
+  $('#py-filter-top5').className = state.pyFilterMode === 'top5' ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+  $('#py-filter-all').className = state.pyFilterMode === 'all' ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+
+  const visibleList = state.pyFilterMode === 'top5' ? top5Items : state.pythonLab;
+
+  $('#pylab-list').innerHTML = visibleList.map((item) => {
+    const idx = state.pythonLab.indexOf(item);
     const isSolved = state.solvedPythonIds.includes(item.id);
     return `
       <article class="pylab-card ${isSolved ? 'solved' : ''}">
         <div class="section-head" style="margin-bottom:0">
           <h3>${esc(item.title)}</h3>
-          <span class="${prioBadgeClass(item.difficulty)}">${esc(item.difficulty)}</span>
+          <span class="${item.top5 ? 'badge badge-must' : prioBadgeClass(item.difficulty)}">${item.top5 ? '🎯 TOP 5' : esc(item.difficulty)}</span>
         </div>
         <div class="muted small"><strong>Why asked:</strong> ${esc(item.askedFor)}</div>
         <p style="margin:0;font-size:13.5px"><strong>Task:</strong> ${esc(item.problem)}</p>
@@ -887,32 +902,33 @@ function updateReadinessMeter() {
   const elPct = $('#readiness-total-pct');
   if (!elPct) return;
 
-  const mustItems = state.qaItems.filter((q) => q.priority === 'MUST');
-  const mustTotal = mustItems.length || 1;
-  const mustLocked = mustItems.filter((q) => state.qaStatus[q.id] === 'locked').length;
+  const coreQAs = state.qaItems.filter((q) => q.top20);
+  const qaTotal = coreQAs.length || 1;
+  const qaLocked = coreQAs.filter((q) => state.qaStatus[q.id] === 'locked').length;
 
-  const pyTotal = state.pythonLab.length || 1;
-  const pySolved = state.solvedPythonIds.length;
+  const corePy = state.pythonLab.filter((p) => p.top5);
+  const pyTotal = corePy.length || 1;
+  const pySolved = corePy.filter((p) => state.solvedPythonIds.includes(p.id)).length;
 
-  const fastItems = state.resources.filter((r) => r.fastTrack);
-  const fastTotal = fastItems.length || 1;
-  const fastDone = fastItems.filter((r) => state.doneResourceIds.includes(r.id)).length;
+  const top10Res = state.resources.filter((r) => r.top10);
+  const resTotal = top10Res.length || 1;
+  const resDone = top10Res.filter((r) => state.doneResourceIds.includes(r.id)).length;
 
   const sgTotal = (state.roadmapTasks.length + state.githubChecklist.length) || 1;
   const sgDone = state.completedIds.length + state.doneGithubIds.length;
 
   const score = Math.round(
-    (mustLocked / mustTotal) * 40 +
+    (qaLocked / qaTotal) * 40 +
     (pySolved / pyTotal) * 25 +
-    (fastDone / fastTotal) * 15 +
+    (resDone / resTotal) * 15 +
     (sgDone / sgTotal) * 20
   );
 
   elPct.textContent = `${score}%`;
   $('#readiness-total-fill').style.width = `${score}%`;
-  $('#pillar-qa').textContent = `${mustLocked} / ${mustItems.length}`;
-  $('#pillar-py').textContent = `${pySolved} / ${state.pythonLab.length}`;
-  $('#pillar-res').textContent = `${fastDone} / ${fastItems.length}`;
+  $('#pillar-qa').textContent = `${qaLocked} / ${coreQAs.length}`;
+  $('#pillar-py').textContent = `${pySolved} / ${corePy.length}`;
+  $('#pillar-res').textContent = `${resDone} / ${top10Res.length}`;
   $('#pillar-sprint').textContent = `${sgDone} / ${state.roadmapTasks.length + state.githubChecklist.length}`;
 
   const verdict = $('#readiness-verdict');
@@ -945,21 +961,24 @@ function renderResources() {
   const q = ($('#res-search-input')?.value || '').trim().toLowerCase();
   const month = $('#res-month-select')?.value || 'ALL';
 
-  const fastTotal = state.resources.filter((r) => r.fastTrack).length || 1;
-  const fastDone = state.resources.filter((r) => r.fastTrack && state.doneResourceIds.includes(r.id)).length;
-  const pct = Math.round((fastDone / fastTotal) * 100);
+  const top10Items = state.resources.filter((r) => r.top10);
+  const top10Total = top10Items.length || 1;
+  const top10Done = top10Items.filter((r) => state.doneResourceIds.includes(r.id)).length;
+  const pct = Math.round((top10Done / top10Total) * 100);
 
   $('#nav-res-done').textContent = `${state.doneResourceIds.length}`;
   $('#res-progress-num').textContent = `${pct}%`;
   $('#res-progress-fill').style.width = `${pct}%`;
-  $('#res-progress-label').textContent = `${fastDone} / ${fastTotal} Fast-Track items done`;
+  $('#res-progress-label').textContent = `${top10Done} / ${top10Total} Top-10 items done`;
   updateReadinessMeter();
 
+  $('#res-filter-top10').className = state.resFilterMode === 'top10' ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
   $('#res-filter-fast').className = state.resFilterMode === 'fast' ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
   $('#res-filter-hindi').className = state.resFilterMode === 'hindi' ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
   $('#res-filter-all').className = state.resFilterMode === 'all' ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
 
   const filtered = state.resources.filter((r) => {
+    if (state.resFilterMode === 'top10' && !r.top10) return false;
     if (state.resFilterMode === 'fast' && !r.fastTrack) return false;
     if (state.resFilterMode === 'hindi' && !r.hindi) return false;
     if (month !== 'ALL' && String(r.month) !== month) return false;
@@ -971,7 +990,7 @@ function renderResources() {
   });
 
   if (!filtered.length) {
-    $('#resources-list').innerHTML = '<div class="empty-card">No resources match this filter. Try "All Resources".</div>';
+    $('#resources-list').innerHTML = '<div class="empty-card">No resources match this filter. Try "All 47 (After Job)".</div>';
     return;
   }
 
@@ -982,7 +1001,7 @@ function renderResources() {
         <div class="job-top">
           <div>
             <div class="chip-row" style="margin-bottom:6px">
-              <span class="badge ${r.fastTrack ? 'badge-must' : ''}">${r.fastTrack ? '🔥 FAST-TRACK' : 'AFTER JOB'}</span>
+              <span class="badge ${r.top10 ? 'badge-must' : (r.fastTrack ? 'badge-hot' : '')}">${r.top10 ? '🎯 JAN TOP-10' : (r.fastTrack ? '🔥 FAST-TRACK' : 'AFTER JOB')}</span>
               <span class="badge">${esc(r.type)}</span>
               <span class="badge">${esc(r.week)}</span>
               ${r.hindi ? '<span class="badge badge-hot">🇮🇳 Hindi</span>' : ''}
@@ -1238,10 +1257,10 @@ async function loadProfile() {
 function populateProfileForm(p) {
   const form = $('#profile-form');
   ['fullName', 'email', 'phone', 'location', 'github', 'linkedin', 'portfolio', 'targetSalary',
-   'headline', 'summary', 'degree', 'college', 'graduationYear', 'gapYears', 'gapReason',
-   'gapCustomNote', 'geminiModel'].forEach((key) => {
-    if (form.elements[key]) form.elements[key].value = p[key] || '';
-  });
+    'headline', 'summary', 'degree', 'college', 'graduationYear', 'gapYears', 'gapReason',
+    'gapCustomNote', 'geminiModel'].forEach((key) => {
+      if (form.elements[key]) form.elements[key].value = p[key] || '';
+    });
   $('#profile-distance-ed').checked = Boolean(p.isDistanceEd);
   form.elements.skills.value = (p.skills || []).join(', ');
   form.elements.certifications.value = (p.certifications || []).join('\n');
@@ -1396,7 +1415,12 @@ function bindEvents() {
     renderRssFeedsEditor(list);
   });
 
+  // Python Lab filter events
+  $('#py-filter-top5').addEventListener('click', () => { state.pyFilterMode = 'top5'; renderPythonLab(); });
+  $('#py-filter-all').addEventListener('click', () => { state.pyFilterMode = 'all'; renderPythonLab(); });
+
   // Resources tab events
+  $('#res-filter-top10').addEventListener('click', () => { state.resFilterMode = 'top10'; renderResources(); });
   $('#res-filter-fast').addEventListener('click', () => { state.resFilterMode = 'fast'; renderResources(); });
   $('#res-filter-hindi').addEventListener('click', () => { state.resFilterMode = 'hindi'; renderResources(); });
   $('#res-filter-all').addEventListener('click', () => { state.resFilterMode = 'all'; renderResources(); });

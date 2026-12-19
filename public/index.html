@@ -421,16 +421,16 @@
               </div>
               <div class="readiness-pillars">
                 <div class="pillar-chip">
-                  <span>⚡ MUST Q&amp;As (40%)</span>
-                  <strong id="pillar-qa">0 / 47</strong>
+                  <span>⚡ Core Q&amp;As (40%)</span>
+                  <strong id="pillar-qa">0 / 24</strong>
                 </div>
                 <div class="pillar-chip">
-                  <span>&lt;/&gt; Python Lab (25%)</span>
-                  <strong id="pillar-py">0 / 13</strong>
+                  <span>&lt;/&gt; Core Code (25%)</span>
+                  <strong id="pillar-py">0 / 5</strong>
                 </div>
                 <div class="pillar-chip">
-                  <span>🔥 Fast-Track Links (15%)</span>
-                  <strong id="pillar-res">0 / 35</strong>
+                  <span>🎯 Top-10 Links (15%)</span>
+                  <strong id="pillar-res">0 / 10</strong>
                 </div>
                 <div class="pillar-chip">
                   <span>◎ Sprint + GitHub (20%)</span>
@@ -505,10 +505,11 @@
                 <option value="ALL">All Categories</option>
               </select>
               <select id="qa-priority-select" class="select">
-                <option value="ALL">All Priority</option>
-                <option value="MUST">MUST Know Only</option>
+                <option value="TOP20" selected>🎯 Jan Core (24 Guaranteed)</option>
+                <option value="MUST">All MUST Know (47)</option>
                 <option value="HOT">HOT (2025/26)</option>
                 <option value="REVISE">Need Revision (Forgot/Shaky)</option>
+                <option value="ALL">Show All 86 (Extra)</option>
               </select>
             </div>
           </div>
@@ -571,11 +572,14 @@
         <section class="tab-panel" id="tab-pylab">
           <div class="card sprint-hero">
             <div>
-              <h2>Python Live-Coding Lab (13 Must-Know GenAI Snippets)</h2>
+              <h2>Python Live-Coding Lab (Start with Top 5 Guaranteed!)</h2>
               <p class="muted">
-                No hard LeetCode! GenAI fresher interviews ask these exact 5-minute practical tasks.
-                Try writing each on paper/editor first, then reveal the solution and tick <strong>Solved</strong>.
+                Don’t panic on all 13 — master the <strong>Top 5</strong> first (takes 2–3 days). Do the rest after getting hired!
               </p>
+              <div class="mode-switch mt-md">
+                <button type="button" class="btn btn-primary btn-sm" id="py-filter-top5">🎯 Top 5 Guaranteed</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="py-filter-all">All 13 (Extra)</button>
+              </div>
             </div>
             <div class="progress-box">
               <div class="progress-num" id="pylab-progress-num">0 / 13</div>
@@ -592,10 +596,10 @@
         <section class="tab-panel" id="tab-resources">
           <div class="card sprint-hero">
             <div>
-              <h2>Jan Fast-Track Resources (From Your Roadmap PDF)</h2>
+              <h2>Jan Top-10 Resources (~4 Hours Total!)</h2>
               <p class="muted">
-                Don’t drown in a 6-month roadmap! Default filter shows ONLY the highest-ROI free videos,
-                docs &amp; tools needed to clear your <strong>January GenAI fresher interview</strong>.
+                Skip the 6-month syllabus! Finish ONLY these <strong>10 short videos &amp; docs</strong> for January.
+                Everything else stays saved here to finish <strong>after your job starts</strong>.
               </p>
             </div>
             <div class="progress-box">
@@ -603,15 +607,16 @@
               <div class="progress-bar">
                 <div class="progress-fill" id="res-progress-fill" style="width: 0%"></div>
               </div>
-              <div class="muted small" id="res-progress-label">0 Fast-Track items done</div>
+              <div class="muted small" id="res-progress-label">0 / 10 Top-10 items done</div>
             </div>
           </div>
 
           <div class="card interview-toolbar">
             <div class="mode-switch">
-              <button type="button" class="btn btn-primary btn-sm" id="res-filter-fast">🔥 Jan Fast-Track</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="res-filter-hindi">🇮🇳 Hindi Picks</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="res-filter-all">All Resources</button>
+              <button type="button" class="btn btn-primary btn-sm" id="res-filter-top10">🎯 Jan Top-10 (~4 hrs)</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="res-filter-fast">🔥 Fast-Track (35)</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="res-filter-hindi">🇮🇳 Hindi</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="res-filter-all">All 47 (After Job)</button>
             </div>
             <div class="qa-filters" style="grid-template-columns: minmax(180px,1fr) 170px;">
               <input id="res-search-input" class="input" placeholder="Search Python, RAG, MCP, FastAPI…" />
