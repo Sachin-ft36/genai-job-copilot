@@ -1,6 +1,6 @@
 # 🎯 January Interview — ZERO-OVERWHELM CORE (Only What 100% Comes!)
 
-> **Rule:** Baaki sab (86 Q&As, 47 videos, 13 code tasks) **job lagne ke baad** karna. January ke liye sirf ye **24 Q&As + 5 Python Tasks + 10 Short Videos (~4 hrs total)** khatam kar!
+> **Rule:** Baaki sab (88 Q&As, 47 videos, 13 code tasks) **job lagne ke baad** karna. January ke liye sirf ye **24 Q&As + 5 Python Tasks + 10 Short Videos (~4 hrs total)** khatam kar!
 
 ## 1. Top 10 Short Videos / Docs (~4 Hours Total)
 
@@ -163,7 +163,7 @@ engine = create_engine(url, pool_size=5, max_overflow=10)
 
 ## 3. Top 5 Python Live-Coding Tasks
 
-### undefined
+### 1. Text Chunker with Overlap (Classic RAG!)
 - **🧠 Trick:** Sliding window: `start` ko `chunk_size - overlap` se aage badhao!
 ```python
 def chunk_text(text: str, size: int = 500, overlap: int = 50) -> list[str]:
@@ -183,7 +183,7 @@ def chunk_text(text: str, size: int = 500, overlap: int = 50) -> list[str]:
 print(chunk_text("Generative AI RAG pipeline demo", size=12, overlap=3))
 ```
 
-### undefined
+### 2. Word Frequency Counter (Top-K Keywords)
 - **🧠 Trick:** Lowercase karo → `.split()` karo → `dict` ya `Counter` me gino!
 ```python
 from collections import Counter
@@ -198,7 +198,7 @@ def top_words(text: str, k: int = 3) -> list[tuple[str, int]]:
 print(top_words("RAG fixes AI hallucinations. RAG uses AI embeddings!", k=3))
 ```
 
-### undefined
+### 3. Remove Duplicates (Keep Original Order)
 - **🧠 Trick:** `seen` set rakho track karne ke liye, `result` list order bachane ke liye!
 ```python
 def dedupe_keep_order(items: list[str]) -> list[str]:
@@ -215,7 +215,7 @@ def dedupe_keep_order(items: list[str]) -> list[str]:
 print(dedupe_keep_order(["Python", "RAG", "python", "FastAPI", "RAG"]))
 ```
 
-### undefined
+### 4. Safe Nested JSON Parser for LLM Output
 - **🧠 Trick:** Code fences saaf karo → `try: json.loads` → safe `.get()` se nikalo!
 ```python
 import json
@@ -234,7 +234,7 @@ def parse_match_score(raw: str) -> dict:
 print(parse_match_score('```json\n{"analysis": {"match_score": 88}}\n```'))
 ```
 
-### undefined
+### 13. Even/Odd Split & Prime Check (KPMG 0–2 YOE!)
 - **🧠 Trick:** Even = `n % 2 == 0`. Prime = sirf `sqrt(n)` tak divide karke dekho!
 ```python
 import math

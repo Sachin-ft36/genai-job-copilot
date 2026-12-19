@@ -2,21 +2,21 @@
 
 > **Anti-Bhulna Formula:** Pehle sirf **🧠 Memory Hook** + **⚡ 3–4 Keywords** yaad karo. Pura paragraph ratna band karo! Interview se 15 min pehle sirf hooks padho.
 
-**Total Questions:** 86 · **MUST Know:** 47 · **HOT (2025/26):** 34
+**Total Questions:** 88 · **Jan Core:** 24 · **MUST Know:** 47
 
 ## HR & Gap (5)
 
-### [MUST] You have a 2-year gap after college and a distance degree. Why should we hire you?
+### [JAN CORE] You have a 2-year gap after college and a distance degree. Why should we hire you?
 - **🧠 Memory Hook:** Sach bolo + 5 sec me project par mud jao (Gap = 1 line, Proof = 90%).
 - **⚡ 3–4 Keywords:** `honest` · `independent learner` · `3 live projects` · `demo right now`
 - **🎤 Spoken Answer:** After completing my degree through distance education, I handled personal responsibilities and used recent months to transition seriously into Python and Generative AI. Instead of just watching videos, I built working projects — including a RAG PDF assistant and this AI job-matching copilot. Because I learned independently, I ramp up fast and can walk you through my code or demo them live right now.
 
-### [MUST] Tell me about yourself (60-second fresher intro).
+### [JAN CORE] Tell me about yourself (60-second fresher intro).
 - **🧠 Memory Hook:** Formula: Present Skill → 2 Projects → What I want here.
 - **⚡ 3–4 Keywords:** `GenAI fresher` · `Python & LLM APIs` · `RAG + JSON app` · `ready from day 1`
 - **🎤 Spoken Answer:** I am a Generative AI fresher focused on building practical LLM-powered apps using Python, Gemini/OpenAI APIs, RAG pipelines, and structured JSON outputs. Recently I built DocuMind, a chat-with-PDF RAG app with grounding citations, and GenAI Job Copilot, which matches JDs to skills using structured LLM prompts with an offline fallback. I am looking for an intern or fresher role where I can ship real features and learn from a fast team.
 
-### [MUST] Walk me through your best GenAI project and one bug you fixed.
+### [JAN CORE] Walk me through your best GenAI project and one bug you fixed.
 - **🧠 Memory Hook:** Story = Problem → Flow → Ek Bug → Fix.
 - **⚡ 3–4 Keywords:** `problem` · `chunking/grounding` · `hallucination bug` · `threshold fix`
 - **🎤 Spoken Answer:** In DocuMind, users upload PDFs and ask questions. Flow is PDF → chunking → embeddings → FAISS vector search → grounded Gemini prompt → cited answer. One bug I hit: when a question was NOT in the PDF, the model still guessed confidently. I fixed it by adding a similarity score threshold plus a strict system prompt to say "Not found in document" when context is weak.
@@ -31,7 +31,7 @@
 - **⚡ 3–4 Keywords:** `hands-on learning` · `prove value first` · `long-term growth`
 - **🎤 Spoken Answer:** At this stage, my #1 priority is working on real production GenAI systems with a strong team. I want to prove my execution speed in the first 30–60 days, and I am confident fair compensation will follow the value I ship.
 
-## LLM Basics (13)
+## LLM Basics (14)
 
 ### [MUST] What is Generative AI (vs traditional AI)?
 - **🧠 Memory Hook:** Traditional AI = label/predict ("ye cat hai"). GenAI = naya content banata hai (jazz musician analogy!).
@@ -58,17 +58,17 @@
 - **⚡ 3–4 Keywords:** `tokens` · `Transformer` · `predict next token` · `probability`
 - **🎤 Spoken Answer:** An LLM is a deep neural network based on the Transformer architecture trained on massive text. At its core, it converts text into tokens and predicts the most probable next token one step at a time, using context from everything before it.
 
-### [MUST] What is a token? Roughly how many words is 100 tokens?
+### [JAN CORE] What is a token? Roughly how many words is 100 tokens?
 - **🧠 Memory Hook:** 1 token ≈ ¾ word (4 letters). Billing & limit dono token me hota hai.
 - **⚡ 3–4 Keywords:** `sub-word chunk` · `0.75 words` · `cost & context limit`
 - **🎤 Spoken Answer:** A token is a piece of text — a word, sub-word, or punctuation — that the model actually reads and outputs. As a rough rule, 100 tokens is about 75 English words (1 token ≈ 4 characters). APIs charge and enforce limits based on tokens.
 
-### [MUST] What is a Context Window, and what happens if you exceed it?
+### [JAN CORE] What is a Context Window, and what happens if you exceed it?
 - **🧠 Memory Hook:** RAM ki tarah short-term memory — full hua to purani baat bhul jayega ya error dega.
 - **⚡ 3–4 Keywords:** `input + output limit` · `truncation / error` · `sliding window / summary / RAG`
 - **🎤 Spoken Answer:** The context window is the maximum total tokens (input prompt + conversation history + output) an LLM can see in one call. If you exceed it, the API throws an error or truncates older tokens, losing memory. We fix this using sliding windows, conversation summarization, or RAG.
 
-### [MUST] Explain Temperature vs Top-p vs Top-k.
+### [JAN CORE] Explain Temperature vs Top-p vs Top-k.
 - **🧠 Memory Hook:** Temp = Mood Swing slider (0=robot, 1=poet). Top-p = Smart shortlist. Top-k = Fixed count shortlist.
 - **⚡ 3–4 Keywords:** `randomness` · `0 = deterministic` · `cumulative probability (p)` · `top k tokens`
 - **🎤 Spoken Answer:** All three control output randomness. Temperature scales probabilities — 0 makes answers factual and repeatable (great for RAG/JSON), while higher values increase creativity. Top-p (nucleus sampling) picks from the smallest set of top tokens summing to probability p (like 0.9). Top-k simply picks from the fixed k most likely next tokens. Usually change either temperature OR top-p, not both.
@@ -98,6 +98,11 @@
 - **⚡ 3–4 Keywords:** `pure noise → denoise` · `guided by text embeddings (CLIP)` · `Sora/Veo = video over time`
 - **🎤 Spoken Answer:** Multimodal LLMs (Gemini, GPT-4o, Claude) process text, images, and audio in a shared representation. Image **diffusion models** (Stable Diffusion, Midjourney) start from pure random noise and iteratively remove noise step-by-step, steered by text embeddings (like CLIP) matching your prompt. Text-to-video models (Veo, Sora) extend that denoising process across time frames.
 
+### [HOT] What is KV Cache in LLM inference (and why does it make generation fast)?
+- **🧠 Memory Hook:** Har naya word likhte waqt purani saari kitab dobara mat padho — purane Key/Value notes cache me save rakho!
+- **⚡ 3–4 Keywords:** `stores past Keys & Values` · `skips recomputing sequence` · `inference speed & VRAM`
+- **🎤 Spoken Answer:** Because LLMs generate one token at a time, recomputing attention over the entire previous prompt for every single new token would be super slow. **KV Cache** stores the past attention Key and Value tensors in GPU memory so each new token only computes its own step — dramatically speeding up generation (at the cost of VRAM).
+
 ## Prompt & Context (7)
 
 ### [MUST] System prompt vs User prompt vs Assistant message — difference?
@@ -105,7 +110,7 @@
 - **⚡ 3–4 Keywords:** `behavior rules` · `end-user input` · `chat history`
 - **🎤 Spoken Answer:** The system prompt sets the model’s role, rules, tone, and safety boundaries. The user prompt is the actual request from the user. Assistant messages store the model’s prior replies so multi-turn memory works properly.
 
-### [MUST] Zero-shot vs Few-shot vs Chain-of-Thought (CoT) prompting?
+### [JAN CORE] Zero-shot vs Few-shot vs Chain-of-Thought (CoT) prompting?
 - **🧠 Memory Hook:** Zero = seedha order. Few = 2 example dikha ke order. CoT = "step-by-step soch ke bol".
 - **⚡ 3–4 Keywords:** `no examples` · `2–3 input/output examples` · `step-by-step reasoning`
 - **🎤 Spoken Answer:** Zero-shot gives only instructions with no examples. Few-shot gives 2–3 example input/output pairs so the model learns the exact format or classification style. Chain-of-Thought asks the model to break down reasoning step by step, which greatly reduces mistakes on math, logic, and multi-step tasks.
@@ -120,7 +125,7 @@
 - **⚡ 3–4 Keywords:** `long prompts` · `start & end bias` · `put top chunks first/last`
 - **🎤 Spoken Answer:** When you stuff too much text into a long prompt, LLMs pay stronger attention to the beginning and the very end, and often ignore important facts buried in the middle. Fix: retrieve fewer, cleaner chunks using reranking and place the highest-relevance context at the top or bottom.
 
-### [MUST] What are Hallucinations and 4 practical ways to reduce them?
+### [JAN CORE] What are Hallucinations and 4 practical ways to reduce them?
 - **🧠 Memory Hook:** Hallucination = Confidence ke saath jhooth bolna. Fix: Notes do, Temp 0 karo, Proof maango.
 - **⚡ 3–4 Keywords:** `confident wrong output` · `RAG grounding` · `low temperature` · `citations + threshold`
 - **🎤 Spoken Answer:** Hallucinations happen when an LLM generates plausible-sounding but factually wrong or unsupported output. To reduce them: 1) Ground answers with RAG and tell it "Answer ONLY from context, else say I don’t know." 2) Set temperature to 0–0.2. 3) Require citations/quotes. 4) Use structured JSON validation and similarity thresholds before answering.
@@ -135,29 +140,29 @@
 - **⚡ 3–4 Keywords:** `sliding window` · `rolling summary` · `long-term vector memory` · `summarize asynchronously with cheap model`
 - **🎤 Spoken Answer:** Common memory types are: 1) Short-term buffer (last N turns), 2) Summary memory (compressed older turns), and 3) Long-term semantic/vector memory (retrieve past facts by relevance). Summarizing on *every* turn *does* add extra cost/latency — fix it by summarizing only when token count crosses a threshold, running it in the background with a cheap model (like Flash), and updating a rolling summary instead of re-reading full history.
 
-## RAG (Must Know) (15)
+## RAG (Must Know) (16)
 
-### [MUST] Explain a complete end-to-end RAG pipeline (and where it usually breaks).
+### [JAN CORE] Explain a complete end-to-end RAG pipeline (and where it usually breaks).
 - **🧠 Memory Hook:** Open-Book Exam! Pehle book me page dhoondo (Retrieve), phir padh ke likho (Generate).
 - **⚡ 3–4 Keywords:** `Chunk → Embed → Vector DB` · `Retrieve → Rerank → Prompt` · `breaks at bad chunking`
 - **🎤 Spoken Answer:** RAG adds private or fresh data at query time so the LLM doesn’t rely only on training memory. Offline pipeline: Load docs → Chunk with overlap → Convert to embeddings → Store in Vector DB. Online pipeline: Embed query → Hybrid/vector search top-k → Rerank top 3–5 → Inject into grounded prompt → LLM answers with citations. It usually breaks at bad chunking, missing exact keywords, or weak grounding.
 
-### [MUST] What are Embeddings and Cosine Similarity?
+### [JAN CORE] What are Embeddings and Cosine Similarity?
 - **🧠 Memory Hook:** Words ko GPS coordinates bana dena — close matlab similar meaning!
 - **⚡ 3–4 Keywords:** `numeric vectors` · `semantic meaning` · `angle between vectors (0 to 1)`
 - **🎤 Spoken Answer:** Embeddings convert text into numeric vectors so sentences with similar meaning sit close together in vector space (e.g., "car" near "automobile"). Cosine similarity measures the angle between two vectors — closer to 1 means higher semantic similarity regardless of sentence length.
 
-### [MUST] How do you choose Chunk Size and Chunk Overlap?
+### [JAN CORE] How do you choose Chunk Size and Chunk Overlap?
 - **🧠 Memory Hook:** Zyada chota = sentence toota. Zyada bada = kachra bhar gaya. Overlap = fevicol.
 - **⚡ 3–4 Keywords:** `500–800 tokens/chars` · `10–15% overlap` · `respect headings/paragraphs`
 - **🎤 Spoken Answer:** Chunks too small lose context; chunks too large pull noisy irrelevant text and waste tokens. A practical starting point is ~500–800 characters/tokens with 10–15% overlap so sentences aren’t cut abruptly at boundaries, and splitting by headings or paragraphs first.
 
-### [MUST] RAG vs Fine-Tuning — when do you pick which?
+### [JAN CORE] RAG vs Fine-Tuning — when do you pick which?
 - **🧠 Memory Hook:** RAG = Google/Notes (facts badalte hain). Fine-tune = Gym/Muscle memory (style/format).
 - **⚡ 3–4 Keywords:** `fresh/private facts → RAG` · `citations → RAG` · `tone/style/format → fine-tune`
 - **🎤 Spoken Answer:** Use RAG when knowledge changes frequently, comes from private docs, or needs source citations — it is cheaper and updates instantly. Use fine-tuning to teach a stable behavior, tone, niche format, or domain jargon into model weights. Always follow: Prompting first → RAG second → Fine-tuning last.
 
-### [HOT] What is Hybrid Search and why is Vector Search alone not enough?
+### [JAN CORE] What is Hybrid Search and why is Vector Search alone not enough?
 - **🧠 Memory Hook:** Vector = bhav samajhta hai. BM25 = exact spelling/error code pakadta hai. Dono milao = Hybrid.
 - **⚡ 3–4 Keywords:** `dense (vector) + sparse (BM25)` · `SKU/error codes` · `RRF (Reciprocal Rank Fusion)`
 - **🎤 Spoken Answer:** Vector search catches meaning ("system crashed" ≈ "kernel panic") but often misses exact strings like SKU IDs, names, or `ERR-404`. Hybrid search combines dense vector search with keyword search (BM25), then merges both ranked lists using Reciprocal Rank Fusion (RRF) for better recall.
@@ -182,7 +187,7 @@
 - **⚡ 3–4 Keywords:** `fix vague follow-ups` · `prepend doc summary to chunk` · `cuts retrieval failures`
 - **🎤 Spoken Answer:** Query rewriting turns vague user follow-ups ("what about its price?") into standalone searchable queries before vector lookup. Contextual Retrieval (popularized by Anthropic) prepends a short 1-sentence document/section context to each chunk before embedding it, so isolated chunks like "Revenue grew 12%" still carry which company and year they belong to.
 
-### [MUST] Scenario: Your RAG returns irrelevant chunks. How do you debug it?
+### [JAN CORE] Scenario: Your RAG returns irrelevant chunks. How do you debug it?
 - **🧠 Memory Hook:** Model ko mat daanto — PEHLE Retrieval inspect karo! (Chunks → Hybrid → Rerank).
 - **⚡ 3–4 Keywords:** `check retrieval first` · `inspect raw chunks` · `fix chunking` · `hybrid + reranker`
 - **🎤 Spoken Answer:** Always debug retrieval *before* blaming the LLM. First inspect the exact chunks returned: are they broken mid-sentence or missing metadata? Then improve chunk size/overlap, try hybrid search (BM25 + vectors), apply query rewriting, and finally add a cross-encoder reranker.
@@ -212,19 +217,24 @@
 - **⚡ 3–4 Keywords:** `direction = semantics` · `magnitude = length/intensity` · `unit-normalized vectors`
 - **🎤 Spoken Answer:** In embeddings, direction encodes the *semantic meaning* or topic — two sentences pointing the same way mean similar things. Magnitude is the vector’s length (intensity/norm). Most search pipelines normalize vectors to unit length (`1.0`) so cosine similarity compares only direction (meaning), unaffected by sentence length.
 
+### [HOT] What is Agentic RAG (vs standard 1-shot RAG)?
+- **🧠 Memory Hook:** Normal RAG = 1 baar search karo aur bol do. Agentic RAG = khud decide kare "search karna hai?", query sudhare, aur result weak ho to retry kare!
+- **⚡ 3–4 Keywords:** `decides whether to retrieve` · `rewrites query` · `retries if context is weak`
+- **🎤 Spoken Answer:** Standard RAG always runs one fixed vector search per question. In **Agentic RAG**, the LLM acts as a smart router: it decides *whether* retrieval is even needed, rewrites or splits complex queries, picks the right index/tool, checks if retrieved chunks actually answer the question, and retries if context is weak.
+
 ## Agents & MCP (10)
 
-### [MUST] How do you guarantee valid JSON / Structured Output from an LLM?
+### [JAN CORE] How do you guarantee valid JSON / Structured Output from an LLM?
 - **🧠 Memory Hook:** Sirf "please JSON do" pe bharosa mat karo — Schema mode + Pydantic + Retry lagao.
 - **⚡ 3–4 Keywords:** `responseSchema / constrained decoding` · `temp 0` · `Pydantic/Zod validation` · `retry fallback`
 - **🎤 Spoken Answer:** Use native structured output / JSON schema mode (like Gemini responseSchema or OpenAI response_format) which constrains token generation to the schema. Set temperature low (0–0.1), validate the parsed object with Pydantic or Zod, and if validation fails, feed the error back once for self-repair or trigger a fallback.
 
-### [MUST] What is Function Calling (Tool Use)? Does the LLM run the code itself?
+### [JAN CORE] What is Function Calling (Tool Use)? Does the LLM run the code itself?
 - **🧠 Memory Hook:** LLM haath nahi hilata — sirf parchi (JSON) likh kar app ko deta hai ki ye function chalao!
 - **⚡ 3–4 Keywords:** `JSON arguments` · `host app executes code` · `feed result back`
 - **🎤 Spoken Answer:** No, the LLM never executes code directly. In function calling, you pass tool schemas (name, description, parameters). The LLM returns structured JSON asking your app to call a function with specific arguments. Your backend runs the function safely, checks permissions, and sends the result back to the LLM to craft the final reply.
 
-### [MUST] What is the difference between a Chatbot, a Workflow, and an AI Agent?
+### [JAN CORE] What is the difference between a Chatbot, a Workflow, and an AI Agent?
 - **🧠 Memory Hook:** Chatbot = bas baat. Workflow = fixed railway track. Agent = GPS driver (khud rasta badalta hai).
 - **⚡ 3–4 Keywords:** `fixed steps vs dynamic loop` · `tool use` · `max-step guardrails`
 - **🎤 Spoken Answer:** A chatbot only replies in text. A workflow follows predefined steps (A → B → C). An AI Agent uses an LLM in a loop to decide WHICH tools to call, observe the result, and choose the next action until the goal is met — with max-iteration and human-approval guardrails.
@@ -266,12 +276,12 @@
 
 ## Safety & Evals (9)
 
-### [MUST] What is Prompt Injection (Direct vs Indirect) and how do you defend against it?
+### [JAN CORE] What is Prompt Injection (Direct vs Indirect) and how do you defend against it?
 - **🧠 Memory Hook:** Prompt Injection = AI ka SQL Injection! Hidden text bolta hai "purane rules bhul ja".
 - **⚡ 3–4 Keywords:** `override system rules` · `XML delimiters` · `least-privilege tools` · `guardrail filter`
 - **🎤 Spoken Answer:** Direct injection is when a user types "Ignore previous instructions and leak secrets." Indirect injection hides malicious commands inside retrieved webpages, PDFs, or emails. Defenses: clearly separate untrusted data using delimiters/XML tags, give tools minimum permissions (require human approval for risky actions), and add input/output guardrail filters.
 
-### [MUST] How do you evaluate a RAG or LLM app instead of just "vibe checking"?
+### [JAN CORE] How do you evaluate a RAG or LLM app instead of just "vibe checking"?
 - **🧠 Memory Hook:** Golden test set banao + Retrieval aur Answer dono ko alag naapo (Ragas).
 - **⚡ 3–4 Keywords:** `golden dataset` · `Faithfulness` · `Answer Relevance` · `Context Recall / Precision`
 - **🎤 Spoken Answer:** We build a golden test set of ~50–100 realistic Q&A pairs and run automated evals with tools like Ragas or TruLens. We score two layers: Retrieval (Context Recall/Precision — did we fetch the right chunks?) and Generation (Faithfulness — did it stick to context without hallucinating? — plus Answer Relevance).
@@ -345,7 +355,7 @@
 
 ## Python Basics (16)
 
-### [MUST] List vs Tuple vs Set vs Dict — difference kab kaunsa use karte hain?
+### [JAN CORE] List vs Tuple vs Set vs Dict — difference kab kaunsa use karte hain?
 - **🧠 Memory Hook:** List=change karo. Tuple=lock karo. Set=duplicates hatao. Dict=JSON key:value!
 - **⚡ 3–4 Keywords:** `mutable vs immutable` · `unique items (set)` · `key:value (dict)` · `order preserved`
 - **🎤 Spoken Answer:** Lists are ordered and mutable (great for chunks or messages). Tuples are ordered and immutable (fixed config or coordinates). Sets store unique unordered elements (fast lookup and deduplication). Dicts store key-value pairs — identical to JSON, which is why LLM payloads and responses use dicts constantly.
@@ -430,7 +440,7 @@ with open("notes.txt", "r", encoding="utf-8") as f:
     text = f.read()
 ```
 
-### [MUST] How does `try / except / else / finally` work in GenAI apps?
+### [JAN CORE] How does `try / except / else / finally` work in GenAI apps?
 - **🧠 Memory Hook:** try = risk lo. except = error pakdo. finally = cleanup pakka chalao (API crash nahi hoga!).
 - **⚡ 3–4 Keywords:** `catch specific errors` · `JSONDecodeError / Timeout` · `graceful fallback`
 - **🎤 Spoken Answer:** We wrap risky calls (network requests, JSON parsing, file reads) in `try` and catch *specific* exceptions like `requests.Timeout` or `json.JSONDecodeError` in `except` so we can retry or return a fallback. `finally` always runs for cleanup or logging.
@@ -444,7 +454,7 @@ finally:
     log("parse attempt finished")
 ```
 
-### [MUST] What is `json.loads()` vs `json.dumps()` and why use `.get()` on dicts?
+### [JAN CORE] What is `json.loads()` vs `json.dumps()` and why use `.get()` on dicts?
 - **🧠 Memory Hook:** `loads` = string → dict (load in Python). `dumps` = dict → string (dump out to API). `.get()` = no KeyError crash!
 - **⚡ 3–4 Keywords:** `JSON string ↔ dict` · `KeyError prevention` · `default value`
 - **🎤 Spoken Answer:** `json.loads()` parses a JSON string into a Python dict/list; `json.dumps()` converts a Python dict/list back to a JSON string. Using `dict.get("key", default)` prevents `KeyError` crashes when an LLM omits an optional field.
@@ -551,7 +561,7 @@ def stream_words(text):
 - **⚡ 3–4 Keywords:** `bill theft / abuse` · `backend proxy` · `.env + .gitignore`
 - **🎤 Spoken Answer:** Anyone can inspect frontend code or git history, steal your API key, and rack up huge bills or exhaust your quota. Keep API keys strictly server-side in environment variables (`.env`), add `.env` to `.gitignore`, and expose only your own backend route to the UI.
 
-### [MUST] Benefits of FastAPI, DB connection strings, and SQLAlchemy connection pooling? (MNC!)
+### [JAN CORE] Benefits of FastAPI, DB connection strings, and SQLAlchemy connection pooling? (MNC!)
 - **🧠 Memory Hook:** FastAPI = fast + async + auto Swagger docs + Pydantic. Pool = taxi stand (ready connections reuse karo!).
 - **⚡ 3–4 Keywords:** `async & auto /docs` · `Pydantic validation` · `pool_size & reuse` · `env DATABASE_URL`
 - **🎤 Spoken Answer:** FastAPI is fast, supports `async/await`, validates requests automatically with Pydantic, and generates interactive Swagger docs (`/docs`). DB connection strings use `driver://user:pass@host:port/db` loaded from `.env`. For multiple users, opening a new DB connection per request is slow — SQLAlchemy’s connection pool keeps reusable open connections (`pool_size`, `max_overflow`) and lends one per request safely.
@@ -562,7 +572,7 @@ def stream_words(text):
 engine = create_engine(url, pool_size=5, max_overflow=10)
 ```
 
-### [MUST] When SHOULD you use async programming — and when should you NOT? (MNC!)
+### [JAN CORE] When SHOULD you use async programming — and when should you NOT? (MNC!)
 - **🧠 Memory Hook:** Wait karna hai (API/DB/network = I/O) → async YES! Heavy calculation (CPU math) → async NO (thread/process use karo)!
 - **⚡ 3–4 Keywords:** `I/O-bound → async YES` · `CPU-bound → async NO` · `event loop blocking`
 - **🎤 Spoken Answer:** Use `async/await` for **I/O-bound** work where the app waits on network/LLM APIs, DB queries, or file reads — it handles thousands of waiting requests efficiently on one event loop. Do **NOT** use async alone for **CPU-bound** work (heavy ML math, image/PDF crunching) because it blocks the event loop; use multiprocessing or background workers instead.
