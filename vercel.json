@@ -1,5 +1,11 @@
 {
   "version": 2,
+  "outputDirectory": "public",
+  "functions": {
+    "api/index.mjs": {
+      "includeFiles": "public/**"
+    }
+  },
   "rewrites": [
     {
       "source": "/api/(.*)",
@@ -7,4 +13,3 @@
     }
   ]
 }
-
