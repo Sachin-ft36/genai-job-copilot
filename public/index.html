@@ -19,7 +19,12 @@
         </div>
 
         <nav class="nav" id="nav">
-          <button class="nav-item active" data-tab="jobs">
+          <button class="nav-item active" data-tab="daily">
+            <span class="nav-icon">▶</span>
+            <span>Daily Plan</span>
+            <span class="nav-badge" id="nav-daily-badge">Day 1/21</span>
+          </button>
+          <button class="nav-item" data-tab="jobs">
             <span class="nav-icon">⌕</span>
             <span>Job Hunter</span>
             <span class="nav-badge" id="nav-jobs-count">—</span>
@@ -83,9 +88,9 @@
       <main class="main">
         <header class="topbar">
           <div>
-            <h1 id="page-title">Job Hunter</h1>
+            <h1 id="page-title">21-Day Guided Plan</h1>
             <p class="subtitle" id="page-subtitle">
-              Discover GenAI fresher &amp; remote roles scored against your real skills
+              Click Start → finish Step 1, Next, Step 2, Next → Interview Ready in 21 Days!
             </p>
           </div>
           <div class="topbar-actions">
@@ -96,8 +101,44 @@
 
         <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
+        <!-- TAB: DAILY GUIDED PLAN (DAY 1 -> DAY 21) -->
+        <section class="tab-panel active" id="tab-daily">
+          <div class="card sprint-hero" id="daily-hero-card">
+            <div>
+              <div class="chip-row" style="margin-bottom:6px">
+                <span class="badge badge-emerald" id="daily-phase-badge">Week 1 · Python &amp; API Basics</span>
+                <span class="badge" id="daily-day-badge">Day 1 of 21</span>
+              </div>
+              <h2 id="daily-active-title">Day 1: Error Handling &amp; Safe Python Data Types</h2>
+              <p class="muted" id="daily-active-goal">Loading your guided plan…</p>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="daily-start-btn">▶ Start Day 1</button>
+              <button type="button" class="btn btn-secondary" id="daily-next-day-btn">Next Day →</button>
+            </div>
+          </div>
+
+          <!-- Active Step Runner -->
+          <div class="card mb-sm" id="daily-runner-card">
+            <div class="section-head">
+              <h2>Today’s Guided Flow (Step-by-Step)</h2>
+              <span class="muted small" id="daily-step-progress">0 / 3 steps done</span>
+            </div>
+            <div id="daily-steps-list" class="daily-steps-list"></div>
+          </div>
+
+          <!-- Full Day 1 -> Day 21 Index -->
+          <div class="card">
+            <div class="section-head">
+              <h2>Complete Day 1 → Day 21 Index</h2>
+              <span class="muted small" id="daily-overall-count">0 / 21 days completed</span>
+            </div>
+            <div id="daily-index-grid" class="daily-index-grid"></div>
+          </div>
+        </section>
+
         <!-- TAB: JOB HUNTER -->
-        <section class="tab-panel active" id="tab-jobs">
+        <section class="tab-panel" id="tab-jobs">
           <div class="stats-row">
             <div class="stat-card">
               <div class="stat-label">Target Timeline</div>

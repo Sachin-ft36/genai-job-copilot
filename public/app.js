@@ -19,6 +19,9 @@ const state = {
   doneResourceIds: [],
   doneGithubIds: [],
   resFilterMode: 'top10',
+  dailyDays: [],
+  doneDailyStepIds: [],
+  activeDayNum: 1,
   sources: null,
   sourceStatus: [],
   autoRefreshTimerId: null,
@@ -34,6 +37,7 @@ const state = {
 };
 
 const TAB_META = {
+  daily: ['21-Day Guided Plan', 'Click Start → finish Step 1, Next, Step 2, Next → Interview Ready in 21 Days!'],
   jobs: ['Job Hunter', 'Discover GenAI fresher & remote roles scored against your real skills'],
   feeds: ['Live Feeds Hub', 'Connect legal job APIs, Greenhouse/Lever boards, RSS alerts & Gmail webhook'],
   resume: ['Resume Builder', 'Tailor a clean 1-page ATS resume with Projects placed BEFORE Education'],
@@ -944,6 +948,204 @@ function updateReadinessMeter() {
   }
 }
 
+/* ---------- GUIDED 21-DAY PLAN (DAY 1 -> DAY 21) ---------- */
+async function loadDailyPlan() {
+  const data = await api('/api/daily-plan');
+  const backup = readLocalBackup();
+  state.dailyDays = data.days || [];
+  state.doneDailyStepIds = (data.doneStepIds && data.doneStepIds.length)
+    ? data.doneStepIds
+    : (backup.doneDailyStepIds || []);
+  writeLocalBackup({ doneDailyStepIds: state.doneDailyStepIds });
+
+  // Jump automatically to the first day that still has incomplete steps
+  const firstIncomplete = state.dailyDays.find((d) =>
+    d.steps.some((s) => !state.doneDailyStepIds.includes(s.id))
+  );
+  state.activeDayNum = firstIncomplete ? firstIncomplete.day : (state.dailyDays[0]?.day || 1);
+  renderDailyPlan();
+}
+
+function isDayCompleted(dayObj) {
+  return dayObj.steps.every((s) => state.doneDailyStepIds.includes(s.id));
+}
+
+async function toggleDailyStep(step, markDone = true) {
+  const set = new Set(state.doneDailyStepIds);
+  if (markDone) set.add(step.id);
+  else set.delete(step.id);
+  state.doneDailyStepIds = Array.from(set);
+  writeLocalBackup({ doneDailyStepIds: state.doneDailyStepIds });
+  await api('/api/daily-plan/progress', {
+    method: 'POST',
+    body: JSON.stringify({ doneStepIds: state.doneDailyStepIds })
+  });
+
+  // Sync underlying trackers automatically so Readiness Meter updates too!
+  if (markDone && step.kind === 'resource' && step.refId && !state.doneResourceIds.includes(step.refId)) {
+    state.doneResourceIds = [...state.doneResourceIds, step.refId];
+    writeLocalBackup({ doneResourceIds: state.doneResourceIds });
+    api('/api/resources/progress', { method: 'POST', body: JSON.stringify({ doneResourceIds: state.doneResourceIds }) }).catch(() => {});
+    renderResources();
+  }
+  if (markDone && step.kind === 'code' && step.refId && !state.solvedPythonIds.includes(step.refId)) {
+    state.solvedPythonIds = [...state.solvedPythonIds, step.refId];
+    writeLocalBackup({ solvedPythonIds: state.solvedPythonIds });
+    api('/api/python-lab/progress', { method: 'POST', body: JSON.stringify({ solvedIds: state.solvedPythonIds }) }).catch(() => {});
+    renderPythonLab();
+  }
+  if (markDone && step.kind === 'qa' && Array.isArray(step.qaIds)) {
+    for (const qid of step.qaIds) {
+      if (state.qaStatus[qid] !== 'locked') {
+        state.qaStatus[qid] = 'locked';
+        api('/api/qa/status', { method: 'POST', body: JSON.stringify({ id: qid, status: 'locked' }) }).catch(() => {});
+      }
+    }
+    writeLocalBackup({ qaStatus: state.qaStatus });
+    updateQAStats();
+  }
+
+  const currentDay = state.dailyDays.find((d) => d.day === state.activeDayNum);
+  if (markDone && currentDay && isDayCompleted(currentDay)) {
+    toast(`Day ${currentDay.day} Completed! 🎉 Click Next Day →`);
+  } else if (markDone) {
+    toast('Step done! Moving to next step →');
+  }
+  renderDailyPlan();
+}
+
+function renderStepDetailHtml(step) {
+  if (step.kind === 'resource') {
+    const r = state.resources.find((x) => x.id === step.refId);
+    if (!r) return '';
+    return `
+      <div class="daily-step-detail">
+        <div><strong>Why:</strong> ${esc(r.why)} · <strong>Do:</strong> ${esc(r.action)}</div>
+        <div class="btn-row mt-md" style="margin-top:8px">
+          <a class="btn btn-secondary btn-sm" href="${esc(r.url)}" target="_blank" rel="noreferrer">Open Free Video / Doc ↗</a>
+        </div>
+      </div>
+    `;
+  }
+  if (step.kind === 'qa') {
+    const qList = (step.qaIds || []).map((id) => state.qaItems.find((q) => q.id === id)).filter(Boolean);
+    return `
+      <div class="daily-step-detail">
+        ${qList.map((q) => `
+          <div style="margin-bottom:8px;padding:8px 10px;background:#fff;border:1px solid var(--border);border-radius:7px">
+            <div style="font-weight:700;font-size:13px">${esc(q.question)}</div>
+            <div class="small" style="color:#b45309;margin-top:2px"><strong>🧠 Hook:</strong> ${esc(q.hook)}</div>
+            <div class="small muted" style="margin-top:3px">${esc(q.answer)}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+  if (step.kind === 'code') {
+    const p = state.pythonLab.find((x) => x.id === step.refId);
+    if (!p) return '';
+    return `
+      <div class="daily-step-detail">
+        <div><strong>Task:</strong> ${esc(p.problem)}</div>
+        <div class="small" style="color:#b45309;margin-top:4px"><strong>🧠 Trick:</strong> ${esc(p.hook)}</div>
+        <div class="btn-row" style="margin-top:8px">
+          <button type="button" class="btn btn-secondary btn-sm" data-daily-goto="pylab">Open in Python Lab →</button>
+        </div>
+      </div>
+    `;
+  }
+  if (step.kind === 'action') {
+    return `
+      <div class="daily-step-detail">
+        <button type="button" class="btn btn-secondary btn-sm" data-daily-goto="${esc(step.targetTab)}">Open Tab Now →</button>
+      </div>
+    `;
+  }
+  return '';
+}
+
+function renderDailyPlan() {
+  if (!state.dailyDays.length) return;
+  const completedDays = state.dailyDays.filter(isDayCompleted).length;
+  const dayObj = state.dailyDays.find((d) => d.day === state.activeDayNum) || state.dailyDays[0];
+  const doneInDay = dayObj.steps.filter((s) => state.doneDailyStepIds.includes(s.id)).length;
+  const firstPendingIdx = dayObj.steps.findIndex((s) => !state.doneDailyStepIds.includes(s.id));
+
+  $('#nav-daily-badge').textContent = `Day ${dayObj.day}/${state.dailyDays.length}`;
+  $('#daily-phase-badge').textContent = dayObj.phase;
+  $('#daily-day-badge').textContent = `Day ${dayObj.day} of ${state.dailyDays.length}`;
+  $('#daily-active-title').textContent = `Day ${dayObj.day}: ${dayObj.title}`;
+  $('#daily-active-goal').textContent = dayObj.goal;
+  $('#daily-start-btn').textContent = firstPendingIdx === -1 ? `✓ Day ${dayObj.day} Done` : `▶ Start Day ${dayObj.day}`;
+  $('#daily-step-progress').textContent = `${doneInDay} / ${dayObj.steps.length} steps done`;
+  $('#daily-overall-count').textContent = `${completedDays} / ${state.dailyDays.length} days completed`;
+
+  const kindLabel = { resource: '📺 Step · Learn', qa: '⚡ Step · Interview Recall', code: '</> Step · Python Code', action: '🚀 Step · Build / Apply' };
+
+  $('#daily-steps-list').innerHTML = dayObj.steps.map((step, idx) => {
+    const done = state.doneDailyStepIds.includes(step.id);
+    const isCurrent = idx === firstPendingIdx;
+    return `
+      <div class="daily-step-card ${done ? 'done' : (isCurrent ? 'current' : '')}" id="daily-step-card-${idx}">
+        <div class="daily-step-top">
+          <div>
+            <div class="daily-step-num">${kindLabel[step.kind] || 'Step'} ${idx + 1}</div>
+            <div class="daily-step-title">${esc(step.label)}</div>
+          </div>
+          <div class="btn-row">
+            ${done
+              ? `<button type="button" class="btn btn-emerald btn-sm" data-daily-undo="${esc(step.id)}">✓ Done (Undo)</button>`
+              : `<button type="button" class="btn btn-primary btn-sm" data-daily-done="${esc(step.id)}">${idx === dayObj.steps.length - 1 ? 'Complete Day ✓' : 'Done & Next →'}</button>`
+            }
+          </div>
+        </div>
+        ${(isCurrent || done) ? renderStepDetailHtml(step) : ''}
+      </div>
+    `;
+  }).join('');
+
+  $('#daily-steps-list').querySelectorAll('[data-daily-done]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const step = dayObj.steps.find((s) => s.id === btn.dataset.dailyDone);
+      if (step) toggleDailyStep(step, true);
+    });
+  });
+
+  $('#daily-steps-list').querySelectorAll('[data-daily-undo]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const step = dayObj.steps.find((s) => s.id === btn.dataset.dailyUndo);
+      if (step) toggleDailyStep(step, false);
+    });
+  });
+
+  $('#daily-steps-list').querySelectorAll('[data-daily-goto]').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.dailyGoto));
+  });
+
+  $('#daily-index-grid').innerHTML = state.dailyDays.map((d) => {
+    const comp = isDayCompleted(d);
+    const active = d.day === dayObj.day;
+    const stepsDone = d.steps.filter((s) => state.doneDailyStepIds.includes(s.id)).length;
+    return `
+      <button type="button" class="day-tile ${active ? 'active' : ''} ${comp ? 'completed' : ''}" data-pick-day="${d.day}">
+        <div class="day-tile-top">
+          <span>DAY ${d.day}</span>
+          <span>${comp ? '✅ Done' : `${stepsDone}/${d.steps.length}`}</span>
+        </div>
+        <div class="day-tile-title">${esc(d.title)}</div>
+      </button>
+    `;
+  }).join('');
+
+  $('#daily-index-grid').querySelectorAll('[data-pick-day]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.activeDayNum = Number(btn.dataset.pickDay);
+      renderDailyPlan();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+}
+
 /* ---------- CURATED RESOURCES (FROM USER'S PDF) ---------- */
 async function loadResources() {
   const data = await api('/api/resources');
@@ -1415,6 +1617,17 @@ function bindEvents() {
     renderRssFeedsEditor(list);
   });
 
+  // Daily Plan events
+  $('#daily-start-btn').addEventListener('click', () => {
+    const el = $('.daily-step-card.current') || $('#daily-step-card-0');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  $('#daily-next-day-btn').addEventListener('click', () => {
+    const maxDay = state.dailyDays.length || 21;
+    state.activeDayNum = state.activeDayNum < maxDay ? state.activeDayNum + 1 : 1;
+    renderDailyPlan();
+  });
+
   // Python Lab filter events
   $('#py-filter-top5').addEventListener('click', () => { state.pyFilterMode = 'top5'; renderPythonLab(); });
   $('#py-filter-all').addEventListener('click', () => { state.pyFilterMode = 'all'; renderPythonLab(); });
@@ -1533,6 +1746,7 @@ async function init() {
   updateJanCountdown();
   await loadProfile();
   await Promise.all([loadJobs(), loadSources(), loadApplications(), loadRoadmapAndQA(), loadPythonLab(), loadResources()]);
+  await loadDailyPlan();
 }
 
 init().catch((err) => {

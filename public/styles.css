@@ -1127,6 +1127,115 @@ html, body {
   }
 }
 
+/* Guided 21-Day Plan */
+.daily-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.daily-step-card {
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  background: #ffffff;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.daily-step-card.current {
+  border-color: var(--accent);
+  background: #f0fdf4;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+}
+
+.daily-step-card.done {
+  background: #f8fafc;
+  opacity: 0.78;
+}
+
+.daily-step-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.daily-step-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.daily-step-title {
+  font-size: 15px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.daily-step-detail {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-strong);
+  font-size: 13px;
+}
+
+.daily-index-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.day-tile {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 12px;
+  background: #ffffff;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  transition: border-color 0.14s ease, transform 0.1s ease;
+}
+
+.day-tile:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.day-tile.active {
+  border: 2px solid var(--ink);
+  background: #f8fafc;
+}
+
+.day-tile.completed {
+  border-color: #a7f3d0;
+  background: var(--accent-soft);
+}
+
+.day-tile-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.day-tile-title {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+@media (max-width: 900px) {
+  .daily-index-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 900px) {
   .qa-filters {
     grid-template-columns: 1fr;
