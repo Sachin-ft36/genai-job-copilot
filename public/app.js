@@ -114,7 +114,7 @@ function scoreClass(score) {
 function updateEngineBadge() {
   const hasKey = Boolean(state.profile?.hasGeminiKey);
   $('#engine-status-text').textContent = hasKey
-    ? `Gemini (${state.profile.geminiModel || '2.5-flash'})`
+    ? `Gemini (${state.profile.geminiModel || '3.5-flash-lite'})`
     : 'Local ATS Engine';
   const badge = $('#gemini-key-badge');
   if (badge) {
